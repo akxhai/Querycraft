@@ -420,22 +420,22 @@ python run.py
 The backend uses `API_HOST` and `API_PORT` from `.env` and serves the built
 React application and API endpoints from the same origin.
 
-## Improvement Roadmap
+## Future Scope
 
-| Priority | Improvement | Status |
-|---:|---|---|
-| 1 | Environment configuration | **Complete** — API, database, and Ollama settings are configurable through environment variables and `.env`. |
-| 2 | Automated testing | **Complete** — Offline tests cover API behavior, SQL validation, schema handling, and evaluation comparisons; live Ollama evaluation is separate. |
-| 3 | Health diagnostics | **Complete** — `/api/health` reports database and Ollama/model availability. |
-| 4 | Security | **Complete** — Bearer-key authentication, CORS allowlisting, rate limits, remote Ollama key support, and deployment guidance are in place. |
-| 5 | Pagination and exports | **Complete** — Results are paginated in the UI; the 1,000-row cap is disclosed and truncated exports are marked. |
-| 6 | History enhancements | **Complete** — History entries can be rerun, individually deleted, cleared, and exported as CSV. Chart type, metric, and category preferences are saved per query and restored when rerunning it. |
+QueryCraft AI can be extended with several advanced features to improve its intelligence, usability, scalability, and practical applications.
 
-The chat-style frontend redesign is also complete: the sidebar provides recent
-queries and connection settings, while the central composer starts new
-questions. Query results continue to provide SQL details, visualizations,
-pagination, and CSV/Excel exports.
+- **Multi-Database Support:** Extend compatibility beyond SQLite to PostgreSQL, MySQL, and other relational database systems.
+- **Advanced LLM Integration:** Support multiple language models and compare their SQL generation accuracy, execution success, and response times.
+- **Improved Query Accuracy:** Implement advanced prompt engineering, schema linking, query refinement, and context-aware SQL generation.
+- **Multi-Turn Conversations:** Enable users to ask follow-up questions using previous queries and results as context.
+- **Role-Based Access Control:** Introduce user authentication, database permissions, and role-based access to improve security.
+- **Advanced Data Visualization:** Provide more interactive charts, customizable dashboards, and automated visualization recommendations.
+- **Query Optimization:** Analyze generated SQL queries and suggest improvements for better execution performance.
+- **Cloud Deployment:** Deploy the application to a cloud platform to support remote access and multiple users.
+- **Database Schema Visualization:** Provide interactive database schema diagrams to help users understand table relationships.
+- **Automated Evaluation:** Expand the evaluation framework with larger datasets and metrics to continuously measure SQL generation accuracy and reliability.
 
+These enhancements can transform QueryCraft AI into a more powerful, scalable, and intelligent database analytics platform.
 ---
 
 **Querycraft SQL Analyst**  
