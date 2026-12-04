@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    
+    <filter id="badge-shadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#092147" flood-opacity="0.14" />
+    </filter>
+
+    
+    <linearGradient id="db-gradient" x1="256" y1="200" x2="256" y2="281" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00B8FF" />
+      <stop offset="55%" stop-color="#0072FF" />
+      <stop offset="100%" stop-color="#0A3EC8" />
+    </linearGradient>
+
+    
+    <mask id="q-cutout">
+      <rect width="512" height="512" fill="#FFFFFF" />
+      <polygon points="221,260 299,260 409,370 331,370" fill="#000000" />
+    </mask>
+  </defs>
+
+  
+  <g id="badge" filter="url(#badge-shadow)">
+    <path d="M 194 65.5
+         L 318 65.5
+         A 83 83 0 0 1 390 107.1
+         L 452 214.4
+         A 83 83 0 0 1 452 297.6
+         L 390 404.9
+         A 83 83 0 0 1 318 446.5
+         L 194 446.5
+         A 83 83 0 0 1 122 404.9
+         L 60 297.6
+         A 83 83 0 0 1 60 214.4
+         L 122 107.1
+         A 83 83 0 0 1 194 65.5 Z" fill="#FFFFFF" />
+  </g>
+
+  
+  <g id="logo-mark">
+    
+    <g id="q-letter" fill="#092147">
+      
+      <circle cx="256" cy="244" r="85" fill="none" stroke="#092147" stroke-width="36" mask="url(#q-cutout)" />
+      
+      <polygon points="266,290 314,290 370,346 322,346" stroke="#092147" stroke-width="4" stroke-linejoin="round" />
+    </g>
+
+    
+    <g id="database-icon" fill="url(#db-gradient)">
+      
+      <ellipse cx="256" cy="215" rx="39" ry="15" />
+      
+      <path d="M 217 222 A 39 15 0 0 0 295 222 L 295 240 A 39 15 0 0 1 217 240 Z" />
+      
+      <path d="M 217 248 A 39 15 0 0 0 295 248 L 295 266 A 39 15 0 0 1 217 266 Z" />
+    </g>
+  </g>
+</svg>
