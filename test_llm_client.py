@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 from llm.client import (
     InvalidSQLResponseError,
-    check_ollama_connection,
+    check_gemini_connection,
     generate_sql,
     normalize_sql_response
 )
@@ -13,47 +13,62 @@ from sql.validator import validate_sql
 
 class NormalizeSQLResponseTests(unittest.TestCase):
 
-    @patch("llm.client.OLLAMA_API_KEY", "test-ollama-key")
-    @patch("llm.client.MODEL", "qwen2.5:3b")
+    @patch("llm.client.GEMINI_API_KEY", "test-gemini-key")
+    @patch("llm.client.GEMINI_MODEL", "gemini-3.5-flash-lite")
     @patch("llm.client.urllib.request.urlopen")
-    def test_health_check_sends_remote_ollama_bearer_key(self, urlopen):
+    def test_health_check_sends_gemini_api_key(self, urlopen):
         response = urlopen.return_value.__enter__.return_value
         response.read.return_value = (
-            b'{"models":[{"name":"qwen2.5:3b"}]}'
+            b'{"name":"models/gemini-3.5-flash-lite"}'
         )
 
-        result = check_ollama_connection()
+        result = check_gemini_connection()
 
         request = urlopen.call_args.args[0]
-        self.assertEqual(request.get_header("Authorization"), "Bearer test-ollama-key")
+        headers = {
+            name.lower(): value
+            for name, value in request.header_items()
+        }
+        self.assertEqual(headers["x-goog-api-key"], "test-gemini-key")
         self.assertTrue(result["model_available"])
 
-    @patch("llm.client.OLLAMA_API_KEY", "test-ollama-key")
+    @patch("llm.client.GEMINI_API_KEY", "test-gemini-key")
+    @patch("llm.client.GEMINI_MODEL", "gemini-3.5-flash-lite")
     @patch("llm.client.urllib.request.urlopen")
-    def test_generate_sql_sends_remote_ollama_bearer_key(self, urlopen):
+    def test_generate_sql_sends_gemini_api_key(self, urlopen):
         response = urlopen.return_value.__enter__.return_value
-        response.read.return_value = b'{"response":"SELECT Name FROM Genre"}'
+        response.read.return_value = (
+            b'{"candidates":[{"content":{"parts":[{"text":"SELECT Name FROM Genre"}]}}]}'
+        )
 
         generate_sql("List all genres")
 
         request = urlopen.call_args.args[0]
+        headers = {
+            name.lower(): value
+            for name, value in request.header_items()
+        }
         self.assertEqual(
-            request.get_header("Authorization"),
-            "Bearer test-ollama-key"
+            headers["x-goog-api-key"],
+            "test-gemini-key"
         )
 
+    @patch("llm.client.GEMINI_API_KEY", "test-gemini-key")
+    @patch("llm.client.GEMINI_MODEL", "gemini-3.5-flash-lite")
     @patch("llm.client.urllib.request.urlopen")
     def test_generate_sql_uses_deterministic_options(self, urlopen):
         response = urlopen.return_value.__enter__.return_value
-        response.read.return_value = b'{"response":"SELECT Name FROM Genre"}'
+        response.read.return_value = (
+            b'{"candidates":[{"content":{"parts":[{"text":"SELECT Name FROM Genre"}]}}]}'
+        )
 
         self.assertEqual(generate_sql("List all genres"), "SELECT Name FROM Genre")
 
         request = urlopen.call_args.args[0]
         payload = json.loads(request.data.decode("utf-8"))
         self.assertEqual(
-            payload["options"],
-            {"temperature": 0, "seed": 0}
+            payload["generationConfig"],
+            {"temperature": 0, "maxOutputTokens": 2048}
         )
 
     def test_accepts_plain_select(self):

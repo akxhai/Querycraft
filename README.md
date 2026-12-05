@@ -5,7 +5,7 @@
 
 Querycraft SQL Analyst is an AI-powered application that converts natural-language questions into validated, read-only SQL queries and displays the results through an interactive React dashboard.
 
-The application uses a locally hosted Ollama model to generate SQL, SQLGlot to validate queries, SQLite to execute them safely, and FastAPI to connect the backend with the React frontend.
+The application uses the Google Gemini API to generate SQL, SQLGlot to validate queries, SQLite to execute them safely, and FastAPI to connect the backend with the React frontend.
 
 The dashboard provides SQL explanations, interactive data visualizations, dynamic KPI cards, data exports, and query history.
 
@@ -13,7 +13,7 @@ The dashboard provides SQL explanations, interactive data visualizations, dynami
 
 ### AI-Powered SQL Generation
 - Convert natural-language questions into SQL queries.
-- Use a locally hosted Ollama model.
+- Use the Google Gemini API.
 - Generate schema-aware SQL using database metadata.
 - Automatically correct invalid SQL queries with error-aware retries.
 
@@ -64,8 +64,8 @@ The dashboard provides SQL explanations, interactive data visualizations, dynami
 | Styling | CSS |
 | Backend | Python, FastAPI |
 | API Server | Uvicorn |
-| Large Language Model | Ollama |
-| Default Model | Qwen 2.5 3B |
+| Large Language Model | Google Gemini |
+| Default Model | Gemini 3.5 Flash Lite |
 | SQL Validation | SQLGlot |
 | Database | SQLite |
 | Data Processing | Pandas |
@@ -89,7 +89,7 @@ The dashboard provides SQL explanations, interactive data visualizations, dynami
           +-------+-------+
           |               |
           v               v
-     Ollama LLM       SQLGlot
+     Gemini API       SQLGlot
      SQL Generation   Validation
           |               |
           +-------+-------+
@@ -118,8 +118,8 @@ The dashboard provides SQL explanations, interactive data visualizations, dynami
 1. The user enters a natural-language question in the React dashboard.
 2. React sends a POST request to the FastAPI `/api/query` endpoint.
 3. FastAPI validates the incoming request and invokes the existing Python SQL pipeline.
-4. The pipeline retrieves database schema information and sends the question to Ollama.
-5. Ollama generates an SQL query.
+4. The pipeline retrieves database schema information and sends the question to Gemini.
+5. Gemini generates an SQL query.
 6. SQLGlot validates the generated query against the database schema and security rules.
 7. If SQL generation, validation, or execution fails, the pipeline can request up to two SQL correction attempts.
 8. SQLite executes the validated query in read-only mode.
@@ -176,7 +176,7 @@ querycraft-sql-analyst/
 - Python 3.11 or newer
 - Node.js 20.19 or newer
 - npm
-- Ollama installed and running locally
+- A Google Gemini API key
 - Git (optional, for version control)
 
 ## Installation and Setup
@@ -206,24 +206,17 @@ Activate the environment:
 python -m pip install -r requirements.txt
 ```
 
-### 4. Configure Ollama
+### 4. Configure Gemini
 
-Install Ollama and download the required model:
-
-```powershell
-ollama pull qwen2.5:3b
-```
-
-Make sure Ollama is running.
+Create a Gemini API key in Google AI Studio, then add it to `.env`.
 
 ### 5. Configure Environment Variables
 
 Copy `.env.example` to `.env` in the project root and adjust the values:
 
 ```env
-OLLAMA_MODEL=qwen2.5:3b
-OLLAMA_URL=http://localhost:11434
-OLLAMA_API_KEY=
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.5-flash-lite
 DATABASE_PATH=database/chinook.db
 API_HOST=127.0.0.1
 API_PORT=8000
@@ -246,8 +239,8 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 Keep the key only in the backend `.env`. The dashboard asks for it and keeps it
 in page memory; it is not embedded in the frontend build or saved by the
 browser. `CORS_ALLOWED_ORIGINS` is a comma-separated allowlist for a separately
-hosted frontend. `OLLAMA_API_KEY` is sent as a bearer token; remote Ollama URLs
-must use HTTPS when this key is set.
+hosted frontend. Keep `GEMINI_API_KEY` only in the backend `.env`; never expose
+it in the frontend or frontend build.
 
 ### 6. Start the FastAPI Backend
 
@@ -363,11 +356,11 @@ python -m unittest discover -v
 
 These tests cover the API contract, SQL validation, database schema, and
 evaluation-result comparisons. They mock SQL generation and do not require a
-running Ollama service.
+running Gemini API key and network access.
 
-### Live Ollama evaluation
+### Live Gemini evaluation
 
-With Ollama running and the configured model downloaded, run the full
+With `GEMINI_API_KEY` configured, run the full
 30-question evaluation:
 
 ```powershell

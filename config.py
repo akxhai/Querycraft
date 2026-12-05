@@ -9,13 +9,12 @@ from dotenv import load_dotenv
 PROJECT_ROOT = Path(__file__).resolve().parent
 load_dotenv(PROJECT_ROOT / ".env")
 
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
-OLLAMA_URL = os.getenv(
-    "OLLAMA_URL",
-    "http://localhost:11434"
-).rstrip("/")
-OLLAMA_API_KEY = os.getenv("OLLAMA_API_KEY") or None
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or None
 
+GEMINI_MODEL = os.getenv(
+    "GEMINI_MODEL",
+    "gemini-3.5-flash-lite"
+)
 DATABASE_PATH = Path(
     os.getenv("DATABASE_PATH", "database/chinook.db")
 )
@@ -54,7 +53,7 @@ def is_loopback_host(host):
         return False
 
 
-def validate_security_settings(api_host, api_key, ollama_url, ollama_api_key):
+def validate_security_settings(api_host, api_key):
     if api_key and len(api_key) < 32:
         raise ValueError("API_KEY must contain at least 32 characters.")
 
@@ -63,20 +62,6 @@ def validate_security_settings(api_host, api_key, ollama_url, ollama_api_key):
             "API_KEY is required when API_HOST is not a loopback address."
         )
 
-    if ollama_api_key:
-        ollama = urlsplit(ollama_url)
-        if (
-            ollama.scheme != "https"
-            and not is_loopback_host(ollama.hostname or "")
-        ):
-            raise ValueError(
-                "OLLAMA_API_KEY requires HTTPS for remote Ollama URLs."
-            )
 
+validate_security_settings(API_HOST, API_KEY)
 
-validate_security_settings(
-    API_HOST,
-    API_KEY,
-    OLLAMA_URL,
-    OLLAMA_API_KEY
-)

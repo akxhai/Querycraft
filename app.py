@@ -15,7 +15,8 @@ from pydantic import BaseModel, Field
 
 from config import API_KEY, CORS_ALLOWED_ORIGINS
 from database.executor import check_database_connection
-from llm.client import check_ollama_connection
+from llm.client import check_gemini_connection
+
 from pipeline import process_question
 from sql.explanation import explain_sql
 
@@ -74,21 +75,23 @@ class ExcelExportRequest(BaseModel):
 
 @app.get("/api/health", dependencies=[Depends(require_api_key)])
 @limiter.limit("60/minute")
+@app.get("/api/health", dependencies=[Depends(require_api_key)])
+@limiter.limit("60/minute")
 def health_check(request: Request):
     database = check_database_connection()
-    ollama = check_ollama_connection()
+    gemini = check_gemini_connection()
 
     healthy = (
         database["status"] == "connected"
-        and ollama["status"] == "connected"
-        and ollama["model_available"]
+        and gemini["status"] == "connected"
+        and gemini["model_available"]
     )
 
     return {
         "status": "healthy" if healthy else "degraded",
         "checks": {
             "database": database,
-            "ollama": ollama
+            "gemini": gemini
         }
     }
 

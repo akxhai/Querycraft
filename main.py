@@ -14,7 +14,7 @@ def main():
     print(question)
 
     # 1. Generate SQL
-    print("\nGenerating SQL using Ollama...")
+    print("\nGenerating SQL using Gemini...")
 
     try:
         generated_sql = generate_sql(question)

@@ -38,10 +38,10 @@ class APIContractTests(unittest.TestCase):
                 return_value={"status": "connected"}
             ),
             patch(
-                "app.check_ollama_connection",
+                "app.check_gemini_connection",
                 return_value={
                     "status": "connected",
-                    "model": "qwen2.5:3b",
+                    "model": "gemini-3.5-flash-lite",
                     "model_available": True
                 }
             )
@@ -121,16 +121,16 @@ class APIContractTests(unittest.TestCase):
             response.headers["access-control-allow-headers"].lower()
         )
 
-    @patch("app.check_ollama_connection")
+    @patch("app.check_gemini_connection")
     @patch("app.check_database_connection")
     def test_health_endpoint_returns_dependency_status(
-        self, check_database, check_ollama
+        self, check_database, check_gemini
     ):
         check_database.return_value = {"status": "connected"}
 
-        check_ollama.return_value = {
+        check_gemini.return_value = {
             "status": "connected",
-            "model": "qwen2.5:3b",
+            "model": "gemini-3.5-flash-lite",
             "model_available": True
         }
 
@@ -142,7 +142,7 @@ class APIContractTests(unittest.TestCase):
 
         self.assertEqual(result["status"], "healthy")
         self.assertEqual(result["checks"]["database"]["status"], "connected")
-        self.assertTrue(result["checks"]["ollama"]["model_available"])
+        self.assertTrue(result["checks"]["gemini"]["model_available"])
 
     @patch("app.process_question")
     def test_query_endpoint_returns_result_contract(self, process_question):

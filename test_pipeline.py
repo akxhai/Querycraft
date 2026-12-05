@@ -20,7 +20,7 @@ class ProcessQuestionTests(unittest.TestCase):
         generate_sql.side_effect = [
             InvalidSQLResponseError(
                 invalid_response,
-                "Ollama must return one standalone SQLite SELECT query."
+                "Gemini must return one standalone SQLite SELECT query."
             ),
             "SELECT Name FROM Genre"
         ]

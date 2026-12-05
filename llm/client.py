@@ -4,7 +4,8 @@ import re
 import urllib.request
 import urllib.error
 
-from config import OLLAMA_API_KEY, OLLAMA_MODEL as MODEL, OLLAMA_URL
+from config import GEMINI_API_KEY, GEMINI_MODEL
+
 from llm.prompt import build_sql_prompt, build_sql_correction_prompt
 from sqlglot import Tokenizer, exp, parse
 from sqlglot.errors import ParseError
@@ -12,46 +13,43 @@ from sqlglot.tokens import TokenType
 from database.executor import check_database_connection
 
 
-def _ollama_headers(content_type=None):
-    headers = {}
-    if content_type:
-        headers["Content-Type"] = content_type
-    if OLLAMA_API_KEY:
-        headers["Authorization"] = f"Bearer {OLLAMA_API_KEY}"
-    return headers
 
 
-def check_ollama_connection():
-    """Check Ollama connectivity and model availability."""
+def check_gemini_connection():
+    """Check Gemini API connectivity and model availability."""
+
+    if not GEMINI_API_KEY:
+        return {
+            "status": "unavailable",
+            "model": GEMINI_MODEL,
+            "model_available": False
+        }
+
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{GEMINI_MODEL}"
+    )
 
     request = urllib.request.Request(
-        f"{OLLAMA_URL}/api/tags",
-        headers=_ollama_headers(),
+        url,
+        headers={"x-goog-api-key": GEMINI_API_KEY},
         method="GET"
     )
 
     try:
-        with urllib.request.urlopen(request, timeout=3) as response:
+        with urllib.request.urlopen(request, timeout=10) as response:
             result = json.loads(response.read().decode("utf-8"))
-
-        models = result.get("models", [])
-
-        model_available = any(
-            model.get("name", "").split(":")[0] == MODEL.split(":")[0]
-            and model.get("name", "").split(":")[-1] == MODEL.split(":")[-1]
-            for model in models
-        )
 
         return {
             "status": "connected",
-            "model": MODEL,
-            "model_available": model_available
+            "model": result.get("name", GEMINI_MODEL),
+            "model_available": True
         }
 
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
         return {
             "status": "unavailable",
-            "model": MODEL,
+            "model": GEMINI_MODEL,
             "model_available": False
         }
 
@@ -63,12 +61,12 @@ class InvalidSQLResponseError(ValueError):
 
 
 def normalize_sql_response(response):
-    """Extract one read-only SELECT from an Ollama response."""
+    """Extract one read-only SELECT from a Gemini response."""
     response = response.strip()
     if not response:
         raise InvalidSQLResponseError(
             response,
-            "Ollama returned an empty SQL response."
+            "Gemini returned an empty SQL response."
         )
 
     code_blocks = re.findall(
@@ -149,7 +147,7 @@ def _format_single_candidate(candidates, response):
     if not candidates:
         raise InvalidSQLResponseError(
             response,
-            "Ollama response did not contain a SQLite SELECT query."
+            "Gemini response did not contain a SQLite SELECT query."
         )
 
     candidates.sort(key=lambda candidate: candidate[0])
@@ -158,18 +156,21 @@ def _format_single_candidate(candidates, response):
     if any(start >= first_candidate[1] for start, _, _ in candidates[1:]):
         raise InvalidSQLResponseError(
             response,
-            "Ollama response contained more than one SQL statement."
+            "Gemini response contained more than one SQL statement."
         )
 
     return first_candidate[2].sql(dialect="sqlite")
 
 
+
 def generate_sql(question, invalid_sql=None, error_message=None):
     """
-    Generate SQL using a locally running Ollama model.
+    Generate SQL using the Google Gemini API.
     """
 
-    # Build schema-aware prompt
+    if not GEMINI_API_KEY:
+        raise RuntimeError("GEMINI_API_KEY is not configured.")
+
     if invalid_sql is not None:
         prompt = build_sql_correction_prompt(
             question,
@@ -179,25 +180,34 @@ def generate_sql(question, invalid_sql=None, error_message=None):
     else:
         prompt = build_sql_prompt(question)
 
-    # Prepare request data
     data = {
-        "model": MODEL,
-        "prompt": prompt,
-        "stream": False,
-        "options": {
+        "contents": [
+            {
+                "parts": [
+                    {"text": prompt}
+                ]
+            }
+        ],
+        "generationConfig": {
             "temperature": 0,
-            "seed": 0
+            "maxOutputTokens": 2048
         }
     }
 
-    # Convert Python dictionary to JSON
     request_data = json.dumps(data).encode("utf-8")
 
-    # Create HTTP request
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/"
+        f"models/{GEMINI_MODEL}:generateContent"
+    )
+
     request = urllib.request.Request(
-        f"{OLLAMA_URL}/api/generate",
+        url,
         data=request_data,
-        headers=_ollama_headers("application/json"),
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": GEMINI_API_KEY
+        },
         method="POST"
     )
 
@@ -205,23 +215,46 @@ def generate_sql(question, invalid_sql=None, error_message=None):
         with urllib.request.urlopen(request, timeout=180) as response:
             result = json.loads(response.read().decode("utf-8"))
 
-        sql_response = result["response"]
+    except urllib.error.HTTPError as error:
+        error_body = error.read().decode("utf-8", errors="replace")
+        raise RuntimeError(
+            f"Gemini API request failed (HTTP {error.code}): "
+            f"{error_body[:1000]}"
+        ) from error
 
     except urllib.error.URLError as error:
         raise RuntimeError(
-            "Could not connect to Ollama. "
-            "Make sure Ollama is running."
+            f"Could not connect to Gemini API: {error.reason}"
         ) from error
-    except (json.JSONDecodeError, KeyError, TypeError) as error:
-        raise RuntimeError("Ollama returned an invalid response.") from error
 
-    if not isinstance(sql_response, str):
-        raise RuntimeError("Ollama returned an invalid response.")
+    except (json.JSONDecodeError, TimeoutError) as error:
+        raise RuntimeError(
+            "Gemini returned an invalid response or timed out."
+        ) from error
+
+    try:
+        candidates = result["candidates"]
+        parts = candidates[0]["content"]["parts"]
+
+        sql_response = "\n".join(
+            part["text"]
+            for part in parts
+            if isinstance(part.get("text"), str)
+        )
+
+    except (KeyError, IndexError, TypeError) as error:
+        raise RuntimeError(
+            f"Gemini returned no usable SQL response: {result}"
+        ) from error
+
+    if not sql_response.strip():
+        raise RuntimeError("Gemini returned an empty response.")
 
     return normalize_sql_response(sql_response)
+
 def fix_sql(question, invalid_sql, error_message):
     """
-    Attempt to fix invalid SQL using the Ollama model.
+    Attempt to fix invalid SQL using Gemini.
     """
     return generate_sql(
         question,
@@ -229,14 +262,16 @@ def fix_sql(question, invalid_sql, error_message):
         error_message=error_message
     )
 if __name__ == "__main__":
-    print("\nOllama Health:")
-    print(check_ollama_connection())
+    
+    print("\nGemini Health:")
+    print(check_gemini_connection())
+
     print("\nDatabase Health:")
     print(check_database_connection())
     
     question = "Find the top 5 customers by spending"
 
-    print("Generating SQL using Ollama...")
+    print("Generating SQL using Gemini...")
 
     result = generate_sql(question)
 

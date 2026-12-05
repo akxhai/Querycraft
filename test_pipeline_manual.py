@@ -1,15 +1,17 @@
 
 from pipeline import process_question
 
-question = "Find the top 5 customers by spending"
 
-result = process_question(question)
+if __name__ == "__main__":
+    question = "Find the top 5 customers by spending"
 
-print("\nGenerated SQL:")
-print(result["sql"])
+    result = process_question(question)
 
-print("\nQuery Results:")
-print(result["dataframe"].to_string(index=False))
+    print("\nGenerated SQL:")
+    print(result["sql"])
 
-print("\nValidation:")
-print(result["validation_message"])
+    print("\nQuery Results:")
+    print(result["dataframe"].to_string(index=False))
+
+    print("\nValidation:")
+    print(result["validation_message"])

@@ -29,7 +29,7 @@ class EvaluationTests(unittest.TestCase):
             patch("builtins.open", mock_open(read_data=dataset)),
             patch(
                 "evaluation.evaluate.process_question",
-                side_effect=RuntimeError("Ollama unavailable")
+                side_effect=RuntimeError("Gemini unavailable")
             ),
             redirect_stdout(StringIO())
         ):
