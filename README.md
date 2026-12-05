@@ -413,6 +413,20 @@ python run.py
 The backend uses `API_HOST` and `API_PORT` from `.env` and serves the built
 React application and API endpoints from the same origin.
 
+## Deployment
+
+QueryCraft AI is deployed using Render.
+
+Live application: https://querycraft-1-zgrl.onrender.com
+
+The deployed application uses:
+
+Render for hosting the web application.
+
+FastAPI for backend processing.
+
+SQLite for database storage.
+
 ## Future Scope
 
 QueryCraft AI can be extended with several advanced features to improve its intelligence, usability, scalability, and practical applications.
