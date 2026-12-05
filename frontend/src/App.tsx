@@ -698,7 +698,7 @@ function App() {
     <div className="app-shell">
       <aside className="sidebar">
         <a className="brand" href="/" aria-label="Querycraft home">
-        <img src="/src/assets/gemini-svg.svg"
+        <img src="/logo.svg"
          alt="Querycraft"
          className="brand-icon" />
         <span>
