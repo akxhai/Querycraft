@@ -23,9 +23,17 @@ if not DATABASE_PATH.is_absolute():
     DATABASE_PATH = PROJECT_ROOT / DATABASE_PATH
 DATABASE_PATH = DATABASE_PATH.resolve()
 
-API_HOST = os.getenv("API_HOST", "127.0.0.1")
-API_PORT = int(os.getenv("API_PORT", "8000"))
+API_HOST = os.getenv(
+    "API_HOST",
+    "0.0.0.0" if os.getenv("RENDER") else "127.0.0.1"
+)
+
+API_PORT = int(
+    os.getenv("PORT", os.getenv("API_PORT", "8000"))
+)
+
 API_KEY = os.getenv("API_KEY") or None
+
 CORS_ALLOWED_ORIGINS = tuple(
     origin.strip()
     for origin in os.getenv(
