@@ -242,7 +242,11 @@ function App() {
   const [initialHistory] = useState(loadHistory);
   const [history, setHistory] = useState(initialHistory.entries);
   const [historyNotice, setHistoryNotice] = useState(initialHistory.notice);
-  const [apiKey, setApiKey] = useState("");
+  
+  const [apiKey, setApiKey] = useState(
+  () => localStorage.getItem("querycraft_api_key") || ""
+  );;
+  
   const [question, setQuestion] = useState("");
   const [result, setResult] = useState<QueryResponse | null>(null);
   const [error, setError] = useState("");
@@ -786,7 +790,9 @@ function App() {
               id="api-key-input"
               onChange={(event) => {
                 setApiStatus("checking");
-                setApiKey(event.target.value);
+                const value = event.target.value;
+                setApiKey(value);
+                localStorage.setItem("querycraft_api_key", value);
               }}
               type="password"
               value={apiKey}
