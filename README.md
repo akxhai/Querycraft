@@ -184,7 +184,7 @@ querycraft-sql-analyst/
 ### 1. Clone the Repository
 
 ```powershell
-git clone https://github.com/akxhai/Querycraft.git
+git clone https://github.com/akxhai/Querycraft
 cd Querycraft
 ```
 
