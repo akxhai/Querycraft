@@ -1,6 +1,6 @@
 # Querycraft SQL Analyst
 
-**Natural Language to SQL using Local LLMs, FastAPI, React, and SQLite**
+**Natural Language to SQL using Googlt-Gemini, FastAPI, React, and SQLite**
 ### Your Data. Your Language. One Query Away.
 
 Querycraft SQL Analyst is an AI-powered application that converts natural-language questions into validated, read-only SQL queries and displays the results through an interactive React dashboard.
@@ -184,8 +184,8 @@ querycraft-sql-analyst/
 ### 1. Clone the Repository
 
 ```powershell
-git clone <YOUR_GITHUB_REPOSITORY_URL>
-cd querycraft-sql-analyst
+git clone https://github.com/akxhai/Querycraft.git
+cd Querycraft
 ```
 
 ### 2. Create a Python Virtual Environment
